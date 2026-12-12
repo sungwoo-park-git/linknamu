@@ -11,7 +11,14 @@ function getClientPromise(): Promise<MongoClient> {
     throw new Error("MONGODB_URI 환경변수가 설정되지 않았습니다.");
   }
   if (!globalForMongo.mongoClientPromise) {
-    globalForMongo.mongoClientPromise = new MongoClient(uri).connect();
+    const promise = new MongoClient(uri).connect();
+    // 연결이 실패하면 캐시를 비워 다음 요청이 다시 연결을 시도하도록 합니다.
+    promise.catch(() => {
+      if (globalForMongo.mongoClientPromise === promise) {
+        globalForMongo.mongoClientPromise = undefined;
+      }
+    });
+    globalForMongo.mongoClientPromise = promise;
   }
   return globalForMongo.mongoClientPromise;
 }
