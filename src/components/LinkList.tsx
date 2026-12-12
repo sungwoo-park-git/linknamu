@@ -9,8 +9,8 @@ type Props = {
 };
 
 export default function LinkList({ links }: Props) {
-  // 데이터를 받기 전에는 모든 링크가 0회로 표시됩니다.
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  // 데이터를 받기 전이거나 조회에 실패하면 null이며, 카드에는 "-"로 표시됩니다.
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,8 +40,8 @@ export default function LinkList({ links }: Props) {
     })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        // 저장에 성공한 경우에만 화면의 클릭 수를 1 늘립니다.
-        setCounts((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
+        // 저장에 성공한 경우에만 화면의 클릭 수를 1 늘립니다. 조회 전이면 "-"를 유지합니다.
+        setCounts((prev) => (prev ? { ...prev, [id]: (prev[id] ?? 0) + 1 } : prev));
       })
       .catch((error) => console.error("클릭 기록에 실패했습니다:", error));
   };
@@ -52,7 +52,7 @@ export default function LinkList({ links }: Props) {
         <LinkCard
           key={link.id}
           link={link}
-          count={counts[link.id] ?? 0}
+          count={counts ? (counts[link.id] ?? 0) : null}
           onClick={() => handleClick(link.id)}
         />
       ))}

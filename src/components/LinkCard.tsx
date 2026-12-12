@@ -2,7 +2,8 @@ import type { LinkItem } from "@/lib/profile";
 
 type LinkCardProps = {
   link: LinkItem;
-  count: number;
+  // null이면 아직 집계를 불러오지 못한 상태입니다.
+  count: number | null;
   onClick: () => void;
 };
 
@@ -17,7 +18,7 @@ export default function LinkCard({ link, count, onClick }: LinkCardProps) {
     >
       {link.title}
       <span className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-normal text-zinc-400 dark:text-zinc-500">
-        {count}회
+        {count === null ? "-" : `${count}회`}
       </span>
     </a>
   );
