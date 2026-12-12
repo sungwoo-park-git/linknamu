@@ -1,30 +1,24 @@
-"use client";
-
 import type { LinkItem } from "@/lib/profile";
 
-function trackClick(id: string) {
-  // sendBeacon은 페이지 이동 중에도 요청이 전송되도록 보장합니다.
-  const payload = new Blob([JSON.stringify({ id })], { type: "application/json" });
-  if (!navigator.sendBeacon("/api/click", payload)) {
-    fetch("/api/click", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-      keepalive: true,
-    }).catch(() => {});
-  }
-}
+type LinkCardProps = {
+  link: LinkItem;
+  count: number;
+  onClick: () => void;
+};
 
-export default function LinkCard({ link }: { link: LinkItem }) {
+export default function LinkCard({ link, count, onClick }: LinkCardProps) {
   return (
     <a
       href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackClick(link.id)}
-      className="flex w-full items-center justify-center rounded-3xl border border-white/70 bg-white/45 px-6 py-4 text-center font-medium text-stone-800 shadow-[0_10px_30px_-14px_rgba(170,95,45,0.35)] backdrop-blur-md transition duration-300 hover:bg-white/65 hover:shadow-[0_14px_34px_-14px_rgba(170,95,45,0.4)] active:scale-[0.99]"
+      onClick={onClick}
+      className="relative flex w-full items-center justify-center rounded-2xl border border-zinc-200 bg-white px-5 py-4 text-center font-medium text-zinc-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
     >
       {link.title}
+      <span className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-normal text-zinc-400 dark:text-zinc-500">
+        {count}회
+      </span>
     </a>
   );
 }

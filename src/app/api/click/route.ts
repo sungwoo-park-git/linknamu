@@ -2,6 +2,35 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { links } from "@/lib/profile";
 
+type ClickDoc = { _id: string; count: number };
+
+// 모든 링크의 현재 클릭 수를 한 번에 반환합니다.
+export async function GET(request: Request) {
+  // 요청 객체를 읽어서 이 핸들러가 빌드 시 미리 실행되지 않고 요청마다 실행되게 합니다.
+  void request.url;
+
+  try {
+    const db = await getDb();
+    const docs = await db
+      .collection<ClickDoc>("link_clicks")
+      .find({ _id: { $in: links.map((link) => link.id) } })
+      .toArray();
+
+    // 기록이 없는 링크는 0으로 채웁니다.
+    const counts: Record<string, number> = Object.fromEntries(
+      links.map((link) => [link.id, 0]),
+    );
+    for (const doc of docs) {
+      counts[doc._id] = doc.count;
+    }
+    return NextResponse.json({ counts });
+  } catch (error) {
+    console.error("클릭 수 조회 실패:", error);
+    return NextResponse.json({ error: "조회에 실패했습니다." }, { status: 500 });
+  }
+}
+
+// 링크 하나의 클릭 수를 1 늘립니다.
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -23,7 +52,7 @@ export async function POST(request: Request) {
   try {
     const db = await getDb();
     await db
-      .collection<{ _id: string; count: number }>("link_clicks")
+      .collection<ClickDoc>("link_clicks")
       .updateOne({ _id: id }, { $inc: { count: 1 } }, { upsert: true });
     return NextResponse.json({ ok: true });
   } catch (error) {
